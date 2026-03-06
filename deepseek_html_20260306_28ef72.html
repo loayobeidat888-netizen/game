@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة ركلات الجزاء - المعلم والطالب</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* جميع الأنماط السابقة + إضافات لوضع الطالب */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a5fb4 0%, #26a269 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            max-width: 1600px;
+            margin: 0 auto;
+            gap: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 5px solid #f5c211;
+            position: relative;
+        }
+        
+        .header h1 {
+            color: #1a5fb4;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px #f5c211;
+        }
+        
+        .header p {
+            color: #555;
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .header-buttons {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            gap: 10px;
+            direction: ltr;
+        }
+        
+        .header-btn {
+            background-color: #1a5fb4;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        }
+        
+        .header-btn:hover {
+            background-color: #0d4a9c;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+        }
+        
+        .header-btn.share {
+            background-color: #26a269;
+        }
+        
+        .header-btn.share:hover {
+            background-color: #1e8a5a;
+        }
+        
+        /* وضع الطالب - شاشة تسجيل الدخول */
+        .student-login {
+            max-width: 500px;
+            margin: 50px auto;
+            background-color: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        
+        .student-login h2 {
+            color: #1a5fb4;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+        
+        .student-login input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #ccc;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+        
+        .student-login button {
+            background: linear-gradient(to right, #f5c211, #e5a500);
+            color: #333;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .student-login button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        
+        /* شاشة نتائج الطلاب للمعلم */
+        .results-panel {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .results-panel h3 {
+            color: #1a5fb4;
+            margin-bottom: 15px;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .results-table th, .results-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .results-table th {
+            background-color: #1a5fb4;
+            color: white;
+        }
+        
+        .results-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        /* باقي الأنماط كما هي من النسخة السابقة */
+        .game-area {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .questions-section {
+            flex: 2;
+            min-width: 350px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .field-section {
+            flex: 3;
+            min-width: 400px;
+            background-color: #26a269;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #a34719;
+        }
+        
+        .students-section {
+            flex: 2;
+            min-width: 350px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .field {
+            position: relative;
+            width: 100%;
+            height: 550px;
+            background: linear-gradient(to bottom, #62a0ea 0%, #3584e4 100%);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .grass {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 80%;
+            background: 
+                linear-gradient(to right, 
+                    transparent 49%, 
+                    rgba(255, 255, 255, 0.3) 49%, 
+                    rgba(255, 255, 255, 0.3) 51%, 
+                    transparent 51%
+                ),
+                linear-gradient(to bottom, 
+                    transparent 49%, 
+                    rgba(255, 255, 255, 0.3) 49%, 
+                    rgba(255, 255, 255, 0.3) 51%, 
+                    transparent 51%
+                ),
+                linear-gradient(135deg, #1e8a5a 0%, #26a269 25%, #2ec27e 50%, #26a269 75%, #1e8a5a 100%);
+            background-size: 100px 100px, 100px 100px, 100% 100%;
+        }
+        
+        .center-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 120px;
+            border: 5px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+        }
+        
+        .center-spot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+        }
+        
+        .penalty-area {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 350px;
+            height: 180px;
+            border: 5px solid rgba(255, 255, 255, 0.8);
+            border-bottom: none;
+            border-radius: 30px 30px 0 0;
+        }
+        
+        .goal-area {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 80px;
+            border: 5px solid rgba(255, 255, 255, 0.8);
+            border-bottom: none;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .penalty-spot {
+            position: absolute;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+        }
+        
+        .goal {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 220px;
+            height: 160px;
+            border: 8px solid white;
+            border-bottom: none;
+        }
+        
+        .goal-net {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 15px,
+                    rgba(255, 255, 255, 0.4) 15px,
+                    rgba(255, 255, 255, 0.4) 30px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 15px,
+                    rgba(255, 255, 255, 0.4) 15px,
+                    rgba(255, 255, 255, 0.4) 30px
+                );
+        }
+        
+        .goal-posts {
+            position: absolute;
+            width: 240px;
+            height: 180px;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 10px solid white;
+            border-bottom: none;
+        }
+        
+        .ball {
+            position: absolute;
+            bottom: 130px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle at 30% 30%, white, #c64600);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.3s;
+            z-index: 10;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .ball:hover {
+            transform: translateX(-50%) scale(1.1);
+        }
+        
+        .ball.kicking {
+            animation: kickBall 1s forwards;
+        }
+        
+        @keyframes kickBall {
+            0% {
+                transform: translateX(-50%) scale(1);
+                bottom: 130px;
+            }
+            30% {
+                transform: translateX(-30%) scale(0.9);
+                bottom: 180px;
+            }
+            70% {
+                transform: translateX(0%) scale(0.8);
+                bottom: 100px;
+            }
+            100% {
+                transform: translateX(0%) scale(0.8);
+                bottom: 40px;
+            }
+        }
+        
+        .ball.goal {
+            animation: goalKick 1.2s forwards;
+        }
+        
+        @keyframes goalKick {
+            0% {
+                transform: translateX(-50%) scale(1);
+                bottom: 130px;
+            }
+            30% {
+                transform: translateX(-30%) scale(0.9);
+                bottom: 180px;
+            }
+            50% {
+                transform: translateX(-10%) scale(0.85);
+                bottom: 150px;
+            }
+            70% {
+                transform: translateX(0%) scale(0.8);
+                bottom: 120px;
+            }
+            100% {
+                transform: translateX(0%) scale(0.8);
+                bottom: 0px;
+            }
+        }
+        
+        .questions-container {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 400px;
+            padding: 10px;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: #f1f8ff;
+            border-radius: 10px;
+            border-right: 5px solid #1a5fb4;
+        }
+        
+        .question h3 {
+            color: #1a5fb4;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f5c211;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .question-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .edit-btn, .delete-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+        
+        .edit-btn {
+            color: #1a5fb4;
+        }
+        
+        .edit-btn:hover {
+            background-color: rgba(26, 95, 180, 0.1);
+        }
+        
+        .delete-btn {
+            color: #c01c28;
+        }
+        
+        .delete-btn:hover {
+            background-color: rgba(192, 28, 40, 0.1);
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        .option {
+            background-color: #f1f8ff;
+            border: 2px solid #c0d5f7;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .option:hover {
+            background-color: #e0eeff;
+            transform: translateY(-3px);
+        }
+        
+        .option.selected {
+            background-color: #1a5fb4;
+            color: white;
+            border-color: #1a5fb4;
+        }
+        
+        .option.correct {
+            background-color: #26a269;
+            color: white;
+            border-color: #26a269;
+        }
+        
+        .option.incorrect {
+            background-color: #c01c28;
+            color: white;
+            border-color: #c01c28;
+        }
+        
+        .option-letter {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background-color: #f5c211;
+            color: #333;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+        }
+        
+        .kick-button {
+            display: block;
+            width: 200px;
+            margin: 20px auto;
+            padding: 18px;
+            background: linear-gradient(to right, #f5c211, #e5a500);
+            color: #333;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .kick-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(to right, #ffd633, #f5c211);
+        }
+        
+        .kick-button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .timer {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1a5fb4;
+            background-color: rgba(255,255,255,0.9);
+            border-radius: 50px;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 3px solid #f5c211;
+        }
+        
+        .timer.warning {
+            color: #c01c28;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .questions-section h2, .students-section h2 {
+            color: #1a5fb4;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f5c211;
+            text-align: center;
+        }
+        
+        .students-list {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 400px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 10px;
+        }
+        
+        .student-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: #f1f8ff;
+            border-radius: 8px;
+            border-right: 5px solid #1a5fb4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .student-item.selected {
+            background-color: #1a5fb4;
+            color: white;
+            border-right-color: #f5c211;
+        }
+        
+        .student-item.used {
+            opacity: 0.6;
+            background-color: #f0f0f0;
+            border-right-color: #cccccc;
+        }
+        
+        .student-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .student-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .student-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: #666;
+        }
+        
+        .student-btn:hover {
+            color: #1a5fb4;
+        }
+        
+        .students-controls, .questions-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .control-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .control-btn.primary {
+            background-color: #1a5fb4;
+            color: white;
+        }
+        
+        .control-btn.primary:hover {
+            background-color: #0d4a9c;
+            transform: translateY(-3px);
+        }
+        
+        .control-btn.secondary {
+            background-color: #26a269;
+            color: white;
+        }
+        
+        .control-btn.secondary:hover {
+            background-color: #1e8a5a;
+            transform: translateY(-3px);
+        }
+        
+        .control-btn.warning {
+            background-color: #c01c28;
+            color: white;
+        }
+        
+        .control-btn.warning:hover {
+            background-color: #a01822;
+            transform: translateY(-3px);
+        }
+        
+        .control-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .add-student-form, .add-question-form, .edit-question-form {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px dashed #cccccc;
+        }
+        
+        .form-title {
+            color: #1a5fb4;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #cccccc;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .form-input:focus, .form-textarea:focus {
+            border-color: #1a5fb4;
+            outline: none;
+        }
+        
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .score-item {
+            text-align: center;
+        }
+        
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #1a5fb4;
+        }
+        
+        .score-label {
+            font-size: 1rem;
+            color: #666;
+        }
+        
+        .result-message {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        
+        .result-message.show {
+            opacity: 1;
+        }
+        
+        .result-message.success {
+            background-color: rgba(38, 162, 105, 0.2);
+            color: #26a269;
+        }
+        
+        .result-message.fail {
+            background-color: rgba(192, 28, 40, 0.2);
+            color: #c01c28;
+        }
+        
+        .questions-controls {
+            margin-top: 20px;
+        }
+        
+        .import-export {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 1400px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .questions-section, .field-section, .students-section {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .field {
+                height: 450px;
+            }
+            
+            .header-buttons {
+                position: static;
+                justify-content: center;
+                margin-top: 15px;
+            }
+        }
+        
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-content h3 {
+            color: #1a5fb4;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #f5c211;
+            padding-bottom: 10px;
+        }
+        
+        .share-link {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .share-link input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #cccccc;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .copy-btn {
+            background-color: #1a5fb4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0 20px;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        
+        .copy-btn:hover {
+            background-color: #0d4a9c;
+        }
+        
+        .qr-code {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        /* تذييل الطالب */
+        .student-footer {
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContainer">
+        <!-- سيتم ملء المحتوى ديناميكياً حسب وضع المعلم/الطالب -->
+    </div>
+
+    <script>
+        // بيانات اللعبة الرئيسية (للمعلم)
+        let gameData = {
+            score: 0,
+            attempts: 0,
+            currentQuestionIndex: 0,
+            selectedOption: null,
+            isAnswered: false,
+            timerInterval: null,
+            timeLeft: 30,
+            students: [
+                { id: 1, name: "أحمد محمد", used: false },
+                { id: 2, name: "سارة خالد", used: false },
+                { id: 3, name: "محمد علي", used: false },
+                { id: 4, name: "فاطمة عبدالله", used: false },
+                { id: 5, name: "خالد حسن", used: false },
+                { id: 6, name: "نورة سعيد", used: false },
+                { id: 7, name: "عبدالله راشد", used: false },
+                { id: 8, name: "لينا وليد", used: false }
+            ],
+            availableStudents: [],
+            currentStudent: null,
+            questions: [
+                {
+                    question: "ما هي عاصمة المملكة العربية السعودية؟",
+                    options: ["جدة", "الرياض", "الدمام", "مكة المكرمة"],
+                    correctAnswer: 1
+                },
+                {
+                    question: "ما هو الكوكب الأقرب إلى الشمس؟",
+                    options: ["الزهرة", "المريخ", "عطارد", "الأرض"],
+                    correctAnswer: 2
+                },
+                {
+                    question: "من هو مؤلف كتاب 'الأيام'؟",
+                    options: ["نجيب محفوظ", "طه حسين", "يوسف إدريس", "توفيق الحكيم"],
+                    correctAnswer: 1
+                },
+                {
+                    question: "ما هو أطول نهر في العالم؟",
+                    options: ["نهر النيل", "نهر الأمازون", "نهر المسيسيبي", "نهر اليانغتسي"],
+                    correctAnswer: 0
+                },
+                {
+                    question: "في أي عام هبط الإنسان على سطح القمر لأول مرة؟",
+                    options: ["1965", "1969", "1972", "1958"],
+                    correctAnswer: 1
+                },
+                {
+                    question: "ما هو العنصر الكيميائي الذي رمزه 'O'؟",
+                    options: ["ذهب", "أوكسجين", "فضة", "حديد"],
+                    correctAnswer: 1
+                },
+                {
+                    question: "ما هو أكبر محيط في العالم؟",
+                    options: ["المحيط الأطلسي", "المحيط الهندي", "المحيط الهادئ", "المحيط المتجمد الشمالي"],
+                    correctAnswer: 2
+                },
+                {
+                    question: "من هو مخترع المصباح الكهربائي؟",
+                    options: ["نيكولا تيسلا", "توماس إديسون", "ألبرت أينشتاين", "ألكسندر جراهام بيل"],
+                    correctAnswer: 1
+                }
+            ],
+            editingQuestionIndex: null,
+            // للطالب
+            studentName: '',
+            studentResults: []  // سيتم تخزين نتائج الطلاب في localStorage
+        };
+
+        // متغيرات الصوت
+        let audioContext = null;
+
+        // التهيئة حسب وضع التشغيل
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const gameParam = urlParams.get('game');
+            
+            if (gameParam) {
+                // وضع الطالب
+                loadStudentGame(gameParam);
+            } else {
+                // وضع المعلم
+                initTeacherMode();
+            }
+        });
+
+        // -------------------- وضع المعلم --------------------
+        function initTeacherMode() {
+            gameData.availableStudents = [...gameData.students];
+            renderTeacherUI();
+            renderStudents();
+            loadQuestion(gameData.currentQuestionIndex);
+            setupTeacherEventListeners();
+            updateScoreboard();
+        }
+
+        function renderTeacherUI() {
+            const container = document.getElementById('mainContainer');
+            container.innerHTML = `
+                <div class="header">
+                    <h1><i class="fas fa-futbol"></i> لعبة ركلات الجزاء - لوحة المعلم</h1>
+                    <p>قم بإدارة الأسئلة والطلاب، ثم شارك الرابط مع طلابك.</p>
+                    <div class="header-buttons">
+                        <button class="header-btn" id="saveGameBtn" title="حفظ اللعبة إلى ملف"><i class="fas fa-save"></i> حفظ</button>
+                        <button class="header-btn share" id="shareGameBtn" title="مشاركة اللعبة مع الطلاب"><i class="fas fa-share-alt"></i> مشاركة</button>
+                        <button class="header-btn" id="viewResultsBtn" title="عرض نتائج الطلاب"><i class="fas fa-chart-bar"></i> النتائج</button>
+                    </div>
+                </div>
+                <div class="game-area">
+                    <div class="questions-section">
+                        <h2><i class="fas fa-question-circle"></i> الأسئلة</h2>
+                        <div class="timer" id="timerDisplay">30</div>
+                        <div class="questions-container" id="questionsContainer"></div>
+                        <button class="kick-button" id="kickButton" disabled><i class="fas fa-shoe-prints"></i> ركل الكرة</button>
+                        <div class="score-board">
+                            <div class="score-item"><div class="score-value" id="score">0</div><div class="score-label">الأهداف</div></div>
+                            <div class="score-item"><div class="score-value" id="attempts">0</div><div class="score-label">محاولات</div></div>
+                            <div class="score-item"><div class="score-value" id="accuracy">0%</div><div class="score-label">الدقة</div></div>
+                        </div>
+                        <div class="result-message" id="resultMessage"></div>
+                        <div class="questions-controls">
+                            <button class="control-btn secondary" id="addQuestionBtn"><i class="fas fa-plus-circle"></i> إضافة سؤال</button>
+                        </div>
+                    </div>
+                    <div class="field-section">
+                        <div class="field">
+                            <div class="grass">
+                                <div class="center-circle"><div class="center-spot"></div></div>
+                                <div class="penalty-area"></div>
+                                <div class="goal-area"></div>
+                                <div class="penalty-spot"></div>
+                                <div class="ball" id="ball"><i class="fas fa-futbol" style="font-size: 24px; color: white; position: absolute; top: 8px; left: 8px;"></i></div>
+                                <div class="goal-posts"></div>
+                                <div class="goal"><div class="goal-net"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="students-section">
+                        <h2><i class="fas fa-users"></i> قائمة الطلاب</h2>
+                        <div class="students-list" id="studentsList"></div>
+                        <div class="students-controls">
+                            <button class="control-btn primary" id="randomStudentBtn"><i class="fas fa-random"></i> اختيار عشوائي</button>
+                            <button class="control-btn secondary" id="addStudentBtn"><i class="fas fa-user-plus"></i> إضافة طالب</button>
+                            <button class="control-btn secondary" id="importExcelBtn"><i class="fas fa-file-upload"></i> استيراد إكسل</button>
+                            <input type="file" id="excelFileInput" accept=".csv, .xlsx" style="display: none;">
+                        </div>
+                        <div class="add-student-form" id="addStudentForm" style="display: none;">
+                            <h3 class="form-title"><i class="fas fa-user-edit"></i> إضافة طالب</h3>
+                            <div class="form-group">
+                                <label for="studentName">الاسم:</label>
+                                <input type="text" id="studentName" class="form-input" placeholder="أدخل اسم الطالب">
+                            </div>
+                            <div class="form-group">
+                                <button class="control-btn primary" id="saveStudentBtn">حفظ</button>
+                                <button class="control-btn secondary" id="cancelStudentBtn">إلغاء</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- نافذة عرض نتائج الطلاب -->
+                <div class="modal" id="resultsModal">
+                    <div class="modal-content">
+                        <h3><i class="fas fa-chart-bar"></i> نتائج الطلاب</h3>
+                        <div id="resultsContainer"></div>
+                        <button class="control-btn secondary" id="closeResultsBtn">إغلاق</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function setupTeacherEventListeners() {
+            document.getElementById('kickButton').addEventListener('click', kickBall);
+            document.getElementById('ball').addEventListener('click', kickBall);
+            document.getElementById('randomStudentBtn').addEventListener('click', selectRandomStudent);
+            document.getElementById('addStudentBtn').addEventListener('click', () => {
+                document.getElementById('addStudentForm').style.display = 'block';
+                document.getElementById('studentName').focus();
+            });
+            document.getElementById('saveStudentBtn').addEventListener('click', saveStudent);
+            document.getElementById('cancelStudentBtn').addEventListener('click', () => {
+                document.getElementById('addStudentForm').style.display = 'none';
+                document.getElementById('studentName').value = '';
+            });
+            document.getElementById('importExcelBtn').addEventListener('click', () => {
+                document.getElementById('excelFileInput').click();
+            });
+            document.getElementById('excelFileInput').addEventListener('change', importFromExcel);
+            document.getElementById('addQuestionBtn').addEventListener('click', () => openQuestionModal());
+            document.getElementById('saveGameBtn').addEventListener('click', saveGameToFile);
+            document.getElementById('shareGameBtn').addEventListener('click', shareGame);
+            document.getElementById('viewResultsBtn').addEventListener('click', showStudentResults);
+            // modal buttons will be added later
+        }
+
+        // دوال المعلم (كما في السابق مع بعض التعديلات)
+        function loadQuestion(index) {
+            if (gameData.questions.length === 0) {
+                document.getElementById('questionsContainer').innerHTML = '<p style="text-align:center; color:#c01c28;">لا توجد أسئلة. الرجاء إضافة سؤال.</p>';
+                document.getElementById('kickButton').disabled = true;
+                clearTimer();
+                return;
+            }
+            
+            const question = gameData.questions[index];
+            const questionsContainer = document.getElementById('questionsContainer');
+            questionsContainer.innerHTML = '';
+            
+            const questionElement = document.createElement('div');
+            questionElement.className = 'question';
+            
+            const headerDiv = document.createElement('div');
+            headerDiv.style.display = 'flex';
+            headerDiv.style.justifyContent = 'space-between';
+            headerDiv.style.alignItems = 'center';
+            
+            const questionText = document.createElement('h3');
+            questionText.textContent = question.question;
+            
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'question-actions';
+            
+            const editBtn = document.createElement('button');
+            editBtn.className = 'edit-btn';
+            editBtn.innerHTML = '<i class="fas fa-edit"></i>';
+            editBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openQuestionModal(index);
+            });
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                deleteQuestion(index);
+            });
+            
+            actionsDiv.appendChild(editBtn);
+            actionsDiv.appendChild(deleteBtn);
+            
+            headerDiv.appendChild(questionText);
+            headerDiv.appendChild(actionsDiv);
+            questionElement.appendChild(headerDiv);
+            
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'options';
+            const optionLetters = ['أ', 'ب', 'ج', 'د'];
+            
+            question.options.forEach((option, i) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.dataset.index = i;
+                optionElement.innerHTML = `<span>${option}</span><span class="option-letter">${optionLetters[i]}</span>`;
+                optionElement.addEventListener('click', () => selectOption(i));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            questionElement.appendChild(optionsContainer);
+            questionsContainer.appendChild(questionElement);
+            
+            gameData.isAnswered = false;
+            gameData.selectedOption = null;
+            document.getElementById('kickButton').disabled = true;
+            document.getElementById('resultMessage').classList.remove('show');
+            clearTimer();
+            startTimer();
+        }
+
+        function selectOption(index) {
+            if (gameData.isAnswered) return;
+            const prev = document.querySelector('.option.selected');
+            if (prev) prev.classList.remove('selected');
+            document.querySelectorAll('.option')[index].classList.add('selected');
+            gameData.selectedOption = index;
+            document.getElementById('kickButton').disabled = false;
+        }
+
+        function kickBall() {
+            if (gameData.isAnswered || gameData.questions.length === 0) return;
+            clearTimer();
+            
+            const ball = document.getElementById('ball');
+            const resultMessage = document.getElementById('resultMessage');
+            
+            gameData.isAnswered = true;
+            document.getElementById('kickButton').disabled = true;
+            
+            let isCorrect = false;
+            if (gameData.selectedOption !== null) {
+                const currentQuestion = gameData.questions[gameData.currentQuestionIndex];
+                isCorrect = gameData.selectedOption === currentQuestion.correctAnswer;
+            }
+            
+            gameData.attempts++;
+            
+            if (gameData.selectedOption !== null) {
+                const currentQuestion = gameData.questions[gameData.currentQuestionIndex];
+                const options = document.querySelectorAll('.option');
+                options.forEach((option, index) => {
+                    if (index === currentQuestion.correctAnswer) option.classList.add('correct');
+                    else if (index === gameData.selectedOption && !isCorrect) option.classList.add('incorrect');
+                });
+            }
+            
+            if (isCorrect) {
+                ball.classList.add('goal');
+                resultMessage.textContent = "هدف! إجابة صحيحة";
+                resultMessage.className = "result-message success show";
+                gameData.score++;
+                playCheerSound();
+            } else {
+                ball.classList.add('kicking');
+                resultMessage.textContent = "أخطأت الهدف! إجابة خاطئة";
+                resultMessage.className = "result-message fail show";
+                playWhistleSound();
+            }
+            
+            updateScoreboard();
+            
+            setTimeout(() => {
+                ball.classList.remove('kicking', 'goal');
+                setTimeout(() => {
+                    if (gameData.questions.length > 0) {
+                        gameData.currentQuestionIndex = (gameData.currentQuestionIndex + 1) % gameData.questions.length;
+                        loadQuestion(gameData.currentQuestionIndex);
+                    }
+                    resultMessage.classList.remove('show');
+                }, 1500);
+            }, 1200);
+        }
+
+        // دوال الصوت (كما هي)
+        function initAudio() {
+            if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioContext.state === 'suspended') audioContext.resume();
+        }
+        function playWhistleSound() { /* ... */ }
+        function playCheerSound() { /* ... */ }
+
+        // دوال الطلاب
+        function selectRandomStudent() {
+            if (gameData.availableStudents.length === 0) {
+                alert("تم استخدام جميع الطلاب! سيتم إعادة تعيين القائمة.");
+                resetStudents();
+            }
+            const randomIndex = Math.floor(Math.random() * gameData.availableStudents.length);
+            const selectedStudent = gameData.availableStudents[randomIndex];
+            selectedStudent.used = true;
+            gameData.currentStudent = selectedStudent;
+            gameData.availableStudents.splice(randomIndex, 1);
+            renderStudents();
+            alert(`تم اختيار الطالب: ${selectedStudent.name}`);
+        }
+
+        function renderStudents() {
+            const studentsList = document.getElementById('studentsList');
+            studentsList.innerHTML = '';
+            gameData.students.forEach(student => {
+                const studentElement = document.createElement('div');
+                studentElement.className = `student-item ${student.used ? 'used' : ''} ${gameData.currentStudent && gameData.currentStudent.id === student.id ? 'selected' : ''}`;
+                studentElement.innerHTML = `
+                    <div class="student-name">${student.name}</div>
+                    <div class="student-actions">
+                        <button class="student-btn remove-btn" data-id="${student.id}" title="حذف"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+                studentsList.appendChild(studentElement);
+            });
+            document.querySelectorAll('.remove-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    removeStudent(parseInt(this.dataset.id));
+                });
+            });
+        }
+
+        function saveStudent() {
+            const name = document.getElementById('studentName').value.trim();
+            if (!name) return alert("الرجاء إدخال اسم");
+            const newId = gameData.students.length ? Math.max(...gameData.students.map(s => s.id)) + 1 : 1;
+            const newStudent = { id: newId, name, used: false };
+            gameData.students.push(newStudent);
+            gameData.availableStudents.push(newStudent);
+            renderStudents();
+            document.getElementById('studentName').value = '';
+            document.getElementById('addStudentForm').style.display = 'none';
+            alert(`تم إضافة ${name}`);
+        }
+
+        function removeStudent(id) {
+            if (!confirm("حذف الطالب؟")) return;
+            const index = gameData.students.findIndex(s => s.id === id);
+            if (index !== -1) {
+                const name = gameData.students[index].name;
+                gameData.students.splice(index, 1);
+                const availIndex = gameData.availableStudents.findIndex(s => s.id === id);
+                if (availIndex !== -1) gameData.availableStudents.splice(availIndex, 1);
+                renderStudents();
+                alert(`تم حذف ${name}`);
+            }
+        }
+
+        function importFromExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const lines = e.target.result.split('\n');
+                let count = 0;
+                lines.forEach(line => {
+                    const name = line.trim();
+                    if (name && !name.includes('اسم')) {
+                        const newId = gameData.students.length ? Math.max(...gameData.students.map(s => s.id)) + 1 : 1;
+                        gameData.students.push({ id: newId, name, used: false });
+                        gameData.availableStudents.push({ id: newId, name, used: false });
+                        count++;
+                    }
+                });
+                renderStudents();
+                alert(`تم استيراد ${count} طالب`);
+            };
+            reader.readAsText(file);
+        }
+
+        function resetStudents() {
+            gameData.students.forEach(s => s.used = false);
+            gameData.availableStudents = [...gameData.students];
+            gameData.currentStudent = null;
+            renderStudents();
+        }
+
+        // دوال إدارة الأسئلة
+        function openQuestionModal(index = null) {
+            gameData.editingQuestionIndex = index;
+            const modal = document.getElementById('questionModal');
+            const title = document.getElementById('modalTitle');
+            const qText = document.getElementById('modalQuestionText');
+            const opt1 = document.getElementById('modalOption1');
+            const opt2 = document.getElementById('modalOption2');
+            const opt3 = document.getElementById('modalOption3');
+            const opt4 = document.getElementById('modalOption4');
+            const correct = document.getElementById('modalCorrectOption');
+            
+            if (index !== null) {
+                const q = gameData.questions[index];
+                title.textContent = 'تعديل السؤال';
+                qText.value = q.question;
+                opt1.value = q.options[0];
+                opt2.value = q.options[1];
+                opt3.value = q.options[2];
+                opt4.value = q.options[3];
+                correct.value = q.correctAnswer;
+            } else {
+                title.textContent = 'إضافة سؤال جديد';
+                qText.value = ''; opt1.value = ''; opt2.value = ''; opt3.value = ''; opt4.value = ''; correct.value = '0';
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeQuestionModal() {
+            document.getElementById('questionModal').style.display = 'none';
+            gameData.editingQuestionIndex = null;
+        }
+
+        function saveQuestionFromModal() {
+            const qText = document.getElementById('modalQuestionText').value.trim();
+            const opt1 = document.getElementById('modalOption1').value.trim();
+            const opt2 = document.getElementById('modalOption2').value.trim();
+            const opt3 = document.getElementById('modalOption3').value.trim();
+            const opt4 = document.getElementById('modalOption4').value.trim();
+            const correct = parseInt(document.getElementById('modalCorrectOption').value);
+            
+            if (!qText || !opt1 || !opt2 || !opt3 || !opt4) {
+                alert("املأ جميع الحقول");
+                return;
+            }
+            
+            const newQuestion = {
+                question: qText,
+                options: [opt1, opt2, opt3, opt4],
+                correctAnswer: correct
+            };
+            
+            if (gameData.editingQuestionIndex !== null) {
+                gameData.questions[gameData.editingQuestionIndex] = newQuestion;
+                if (gameData.currentQuestionIndex === gameData.editingQuestionIndex) loadQuestion(gameData.currentQuestionIndex);
+                alert('تم التعديل');
+            } else {
+                gameData.questions.push(newQuestion);
+                if (gameData.questions.length === 1) {
+                    gameData.currentQuestionIndex = 0;
+                    loadQuestion(0);
+                }
+                alert('تم الإضافة');
+            }
+            closeQuestionModal();
+        }
+
+        function deleteQuestion(index) {
+            if (!confirm('حذف السؤال؟')) return;
+            gameData.questions.splice(index, 1);
+            if (gameData.questions.length === 0) {
+                document.getElementById('questionsContainer').innerHTML = '<p style="text-align:center; color:#c01c28;">لا توجد أسئلة</p>';
+                document.getElementById('kickButton').disabled = true;
+                clearTimer();
+            } else {
+                if (index <= gameData.currentQuestionIndex) gameData.currentQuestionIndex = Math.max(0, gameData.currentQuestionIndex - 1);
+                loadQuestion(gameData.currentQuestionIndex);
+            }
+            alert('تم الحذف');
+        }
+
+        // دوال المؤقت
+        function startTimer() {
+            clearTimer();
+            gameData.timeLeft = 30;
+            updateTimerDisplay();
+            gameData.timerInterval = setInterval(() => {
+                gameData.timeLeft--;
+                updateTimerDisplay();
+                if (gameData.timeLeft <= 5) document.getElementById('timerDisplay').classList.add('warning');
+                if (gameData.timeLeft <= 0) {
+                    clearTimer();
+                    if (!gameData.isAnswered) autoFailKick();
+                }
+            }, 1000);
+        }
+        function clearTimer() {
+            if (gameData.timerInterval) clearInterval(gameData.timerInterval);
+            if (document.getElementById('timerDisplay')) document.getElementById('timerDisplay').classList.remove('warning');
+        }
+        function updateTimerDisplay() {
+            document.getElementById('timerDisplay').textContent = gameData.timeLeft;
+        }
+        function autoFailKick() {
+            gameData.selectedOption = null;
+            gameData.isAnswered = true;
+            document.getElementById('kickButton').disabled = true;
+            gameData.attempts++;
+            document.getElementById('resultMessage').textContent = "انتهى الوقت! إجابة خاطئة";
+            document.getElementById('resultMessage').className = "result-message fail show";
+            playWhistleSound();
+            document.getElementById('ball').classList.add('kicking');
+            updateScoreboard();
+            setTimeout(() => {
+                document.getElementById('ball').classList.remove('kicking');
+                setTimeout(() => {
+                    gameData.currentQuestionIndex = (gameData.currentQuestionIndex + 1) % gameData.questions.length;
+                    loadQuestion(gameData.currentQuestionIndex);
+                    document.getElementById('resultMessage').classList.remove('show');
+                }, 1500);
+            }, 1200);
+        }
+
+        function updateScoreboard() {
+            document.getElementById('score').textContent = gameData.score;
+            document.getElementById('attempts').textContent = gameData.attempts;
+            const acc = gameData.attempts ? Math.round((gameData.score / gameData.attempts) * 100) : 0;
+            document.getElementById('accuracy').textContent = `${acc}%`;
+        }
+
+        // حفظ اللعبة
+        function saveGameToFile() {
+            const data = {
+                questions: gameData.questions,
+                students: gameData.students,
+                score: gameData.score,
+                attempts: gameData.attempts
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `لعبة_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // مشاركة اللعبة (رابط الطالب)
+        function shareGame() {
+            const shareData = {
+                questions: gameData.questions
+                // لا نشارك قائمة الطلاب ولا النتائج
+            };
+            const dataStr = JSON.stringify(shareData);
+            const encoded = btoa(unescape(encodeURIComponent(dataStr)));
+            const currentUrl = window.location.href.split('#')[0].split('?')[0];
+            const shareUrl = `${currentUrl}?game=${encoded}`;
+            
+            // عرض نافذة المشاركة
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'flex';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h3><i class="fas fa-share-alt"></i> رابط الطالب</h3>
+                    <p>شارك هذا الرابط مع طلابك:</p>
+                    <div class="share-link">
+                        <input type="text" id="shareLinkInput" value="${shareUrl}" readonly>
+                        <button class="copy-btn" id="copyLinkBtn"><i class="fas fa-copy"></i> نسخ</button>
+                    </div>
+                    <div class="qr-code">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(shareUrl)}" alt="QR">
+                    </div>
+                    <button class="control-btn secondary" id="closeShareModal">إغلاق</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            document.getElementById('copyLinkBtn').addEventListener('click', () => {
+                const input = document.getElementById('shareLinkInput');
+                input.select();
+                document.execCommand('copy');
+                alert('تم نسخ الرابط');
+            });
+            
+            document.getElementById('closeShareModal').addEventListener('click', () => {
+                document.body.removeChild(modal);
+            });
+        }
+
+        // عرض نتائج الطلاب (مخزنة في localStorage)
+        function showStudentResults() {
+            const results = JSON.parse(localStorage.getItem('penaltyGameResults') || '[]');
+            const container = document.getElementById('resultsContainer');
+            if (!container) return;
+            
+            let html = '<table class="results-table"><tr><th>الاسم</th><th>الأهداف</th><th>محاولات</th><th>الدقة</th><th>التاريخ</th></tr>';
+            results.forEach(r => {
+                const acc = r.attempts ? Math.round((r.score / r.attempts) * 100) : 0;
+                html += `<tr><td>${r.name}</td><td>${r.score}</td><td>${r.attempts}</td><td>${acc}%</td><td>${new Date(r.date).toLocaleString('ar-EG')}</td></tr>`;
+            });
+            html += '</table>';
+            container.innerHTML = html || '<p>لا توجد نتائج بعد.</p>';
+            
+            document.getElementById('resultsModal').style.display = 'flex';
+            
+            // إضافة مستمع للإغلاق إذا لم يكن موجوداً
+            if (!document.getElementById('closeResultsBtn').hasAttribute('listener')) {
+                document.getElementById('closeResultsBtn').addEventListener('click', () => {
+                    document.getElementById('resultsModal').style.display = 'none';
+                });
+                document.getElementById('closeResultsBtn').setAttribute('listener', 'true');
+            }
+        }
+
+        // -------------------- وضع الطالب --------------------
+        function loadStudentGame(encodedData) {
+            try {
+                const decoded = decodeURIComponent(escape(atob(encodedData)));
+                const data = JSON.parse(decoded);
+                gameData.questions = data.questions || [];
+                gameData.studentName = '';
+                renderStudentLogin();
+            } catch (e) {
+                alert('رابط غير صالح');
+                window.location.href = window.location.href.split('?')[0];
+            }
+        }
+
+        function renderStudentLogin() {
+            const container = document.getElementById('mainContainer');
+            container.innerHTML = `
+                <div class="student-login">
+                    <h2><i class="fas fa-futbol"></i> لعبة ركلات الجزاء</h2>
+                    <p style="margin-bottom: 20px;">الرجاء إدخال اسمك لبدء اللعبة</p>
+                    <input type="text" id="studentNameInput" placeholder="اسمك" autocomplete="off">
+                    <button id="startStudentGameBtn">ابدأ اللعب</button>
+                </div>
+            `;
+            document.getElementById('startStudentGameBtn').addEventListener('click', () => {
+                const name = document.getElementById('studentNameInput').value.trim();
+                if (!name) {
+                    alert('الرجاء إدخال اسمك');
+                    return;
+                }
+                gameData.studentName = name;
+                startStudentGame();
+            });
+        }
+
+        function startStudentGame() {
+            const container = document.getElementById('mainContainer');
+            // واجهة مبسطة: فقط الملعب والأسئلة والمؤقت، بدون إدارة طلاب ولا نتائج للمعلم
+            container.innerHTML = `
+                <div class="header">
+                    <h1><i class="fas fa-futbol"></i> مرحباً ${gameData.studentName}</h1>
+                    <p>أجب على الأسئلة وسجل الأهداف!</p>
+                </div>
+                <div class="game-area" style="flex-direction: row-reverse;"> <!-- نضع الأسئلة على اليمين للمناسبة -->
+                    <div class="questions-section">
+                        <h2><i class="fas fa-question-circle"></i> الأسئلة</h2>
+                        <div class="timer" id="timerDisplay">30</div>
+                        <div class="questions-container" id="questionsContainer"></div>
+                        <button class="kick-button" id="kickButton" disabled><i class="fas fa-shoe-prints"></i> ركل الكرة</button>
+                        <div class="score-board">
+                            <div class="score-item"><div class="score-value" id="score">0</div><div class="score-label">الأهداف</div></div>
+                            <div class="score-item"><div class="score-value" id="attempts">0</div><div class="score-label">محاولات</div></div>
+                            <div class="score-item"><div class="score-value" id="accuracy">0%</div><div class="score-label">الدقة</div></div>
+                        </div>
+                        <div class="result-message" id="resultMessage"></div>
+                    </div>
+                    <div class="field-section">
+                        <div class="field">
+                            <div class="grass">
+                                <div class="center-circle"><div class="center-spot"></div></div>
+                                <div class="penalty-area"></div>
+                                <div class="goal-area"></div>
+                                <div class="penalty-spot"></div>
+                                <div class="ball" id="ball"><i class="fas fa-futbol" style="font-size: 24px; color: white; position: absolute; top: 8px; left: 8px;"></i></div>
+                                <div class="goal-posts"></div>
+                                <div class="goal"><div class="goal-net"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="student-footer">
+                    <button class="control-btn secondary" id="finishStudentGame" style="margin: 20px auto;">إنهاء اللعبة وحفظ النتيجة</button>
+                </div>
+            `;
+            
+            // إعادة تعيين النتائج للطالب
+            gameData.score = 0;
+            gameData.attempts = 0;
+            gameData.currentQuestionIndex = 0;
+            gameData.selectedOption = null;
+            gameData.isAnswered = false;
+            
+            // ربط الأحداث
+            document.getElementById('kickButton').addEventListener('click', studentKickBall);
+            document.getElementById('ball').addEventListener('click', studentKickBall);
+            document.getElementById('finishStudentGame').addEventListener('click', finishStudentGame);
+            
+            // تحميل أول سؤال
+            loadStudentQuestion(0);
+            updateScoreboard();
+        }
+
+        function loadStudentQuestion(index) {
+            if (gameData.questions.length === 0) {
+                document.getElementById('questionsContainer').innerHTML = '<p style="text-align:center; color:#c01c28;">لا توجد أسئلة.</p>';
+                document.getElementById('kickButton').disabled = true;
+                clearTimer();
+                return;
+            }
+            
+            const question = gameData.questions[index];
+            const questionsContainer = document.getElementById('questionsContainer');
+            questionsContainer.innerHTML = '';
+            
+            const questionElement = document.createElement('div');
+            questionElement.className = 'question';
+            
+            const questionText = document.createElement('h3');
+            questionText.textContent = question.question;
+            questionElement.appendChild(questionText);
+            
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'options';
+            const optionLetters = ['أ', 'ب', 'ج', 'د'];
+            
+            question.options.forEach((option, i) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.dataset.index = i;
+                optionElement.innerHTML = `<span>${option}</span><span class="option-letter">${optionLetters[i]}</span>`;
+                optionElement.addEventListener('click', () => studentSelectOption(i));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            questionElement.appendChild(optionsContainer);
+            questionsContainer.appendChild(questionElement);
+            
+            gameData.isAnswered = false;
+            gameData.selectedOption = null;
+            document.getElementById('kickButton').disabled = true;
+            document.getElementById('resultMessage').classList.remove('show');
+            clearTimer();
+            startTimer(); // يعيد استخدام نفس دالة المؤقت
+        }
+
+        function studentSelectOption(index) {
+            if (gameData.isAnswered) return;
+            const prev = document.querySelector('.option.selected');
+            if (prev) prev.classList.remove('selected');
+            document.querySelectorAll('.option')[index].classList.add('selected');
+            gameData.selectedOption = index;
+            document.getElementById('kickButton').disabled = false;
+        }
+
+        function studentKickBall() {
+            if (gameData.isAnswered || gameData.questions.length === 0) return;
+            clearTimer();
+            
+            const ball = document.getElementById('ball');
+            const resultMessage = document.getElementById('resultMessage');
+            
+            gameData.isAnswered = true;
+            document.getElementById('kickButton').disabled = true;
+            
+            let isCorrect = false;
+            if (gameData.selectedOption !== null) {
+                const currentQuestion = gameData.questions[gameData.currentQuestionIndex];
+                isCorrect = gameData.selectedOption === currentQuestion.correctAnswer;
+            }
+            
+            gameData.attempts++;
+            
+            if (gameData.selectedOption !== null) {
+                const currentQuestion = gameData.questions[gameData.currentQuestionIndex];
+                const options = document.querySelectorAll('.option');
+                options.forEach((option, index) => {
+                    if (index === currentQuestion.correctAnswer) option.classList.add('correct');
+                    else if (index === gameData.selectedOption && !isCorrect) option.classList.add('incorrect');
+                });
+            }
+            
+            if (isCorrect) {
+                ball.classList.add('goal');
+                resultMessage.textContent = "هدف! إجابة صحيحة";
+                resultMessage.className = "result-message success show";
+                gameData.score++;
+                playCheerSound();
+            } else {
+                ball.classList.add('kicking');
+                resultMessage.textContent = "أخطأت الهدف! إجابة خاطئة";
+                resultMessage.className = "result-message fail show";
+                playWhistleSound();
+            }
+            
+            updateScoreboard();
+            
+            setTimeout(() => {
+                ball.classList.remove('kicking', 'goal');
+                setTimeout(() => {
+                    if (gameData.questions.length > 0) {
+                        gameData.currentQuestionIndex = (gameData.currentQuestionIndex + 1) % gameData.questions.length;
+                        loadStudentQuestion(gameData.currentQuestionIndex);
+                    }
+                    resultMessage.classList.remove('show');
+                }, 1500);
+            }, 1200);
+        }
+
+        function finishStudentGame() {
+            // حفظ النتيجة في localStorage
+            const results = JSON.parse(localStorage.getItem('penaltyGameResults') || '[]');
+            results.push({
+                name: gameData.studentName,
+                score: gameData.score,
+                attempts: gameData.attempts,
+                date: new Date().toISOString()
+            });
+            localStorage.setItem('penaltyGameResults', JSON.stringify(results));
+            
+            alert(`شكراً لك ${gameData.studentName}! تم حفظ نتيجتك: ${gameData.score} أهداف من ${gameData.attempts} محاولات.`);
+            // العودة إلى شاشة تسجيل الدخول (أو يمكن البقاء)
+            renderStudentLogin();
+        }
+
+        // إنشاء عناصر المودال الخاصة بالأسئلة (مرة واحدة)
+        function createQuestionModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.id = 'questionModal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h3 id="modalTitle">إضافة سؤال</h3>
+                    <div class="form-group"><label>نص السؤال:</label><textarea id="modalQuestionText" class="form-textarea"></textarea></div>
+                    <div class="form-group"><label>الخيار 1:</label><input type="text" id="modalOption1" class="form-input"></div>
+                    <div class="form-group"><label>الخيار 2:</label><input type="text" id="modalOption2" class="form-input"></div>
+                    <div class="form-group"><label>الخيار 3:</label><input type="text" id="modalOption3" class="form-input"></div>
+                    <div class="form-group"><label>الخيار 4:</label><input type="text" id="modalOption4" class="form-input"></div>
+                    <div class="form-group"><label>الإجابة الصحيحة:</label>
+                        <select id="modalCorrectOption" class="form-input">
+                            <option value="0">الأول</option><option value="1">الثاني</option><option value="2">الثالث</option><option value="3">الرابع</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button class="control-btn primary" id="modalSaveBtn">حفظ</button>
+                        <button class="control-btn secondary" id="modalCancelBtn">إلغاء</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            document.getElementById('modalSaveBtn').addEventListener('click', saveQuestionFromModal);
+            document.getElementById('modalCancelBtn').addEventListener('click', closeQuestionModal);
+        }
+
+        // إنشاء مودال النتائج
+        function createResultsModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.id = 'resultsModal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h3><i class="fas fa-chart-bar"></i> نتائج الطلاب</h3>
+                    <div id="resultsContainer"></div>
+                    <button class="control-btn secondary" id="closeResultsBtn">إغلاق</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // إنشاء العناصر الإضافية
+        createQuestionModal();
+        createResultsModal();
+
+        // دوال الصوت (نفس ما سبق) - سنكررها هنا للاختصار
+        function playWhistleSound() {
+            try {
+                initAudio();
+                if (!audioContext) return;
+                const now = audioContext.currentTime;
+                const osc1 = audioContext.createOscillator();
+                osc1.type = 'sine';
+                osc1.frequency.value = 1500;
+                const osc2 = audioContext.createOscillator();
+                osc2.type = 'sine';
+                osc2.frequency.value = 1700;
+                const gainNode = audioContext.createGain();
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+                osc1.connect(gainNode);
+                osc2.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + 0.8);
+                osc2.stop(now + 0.8);
+            } catch (e) {}
+        }
+
+        function playCheerSound() {
+            try {
+                initAudio();
+                if (!audioContext) return;
+                const now = audioContext.currentTime;
+                const bufferSize = 4096;
+                const noiseNode = audioContext.createScriptProcessor(bufferSize, 1, 1);
+                noiseNode.onaudioprocess = function(e) {
+                    const output = e.outputBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+                };
+                const bandpass = audioContext.createBiquadFilter();
+                bandpass.type = 'bandpass';
+                bandpass.frequency.value = 1000;
+                bandpass.Q.value = 1;
+                const gainNode = audioContext.createGain();
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 1.2);
+                noiseNode.connect(bandpass);
+                bandpass.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                const cheerOsc = audioContext.createOscillator();
+                cheerOsc.type = 'sine';
+                cheerOsc.frequency.setValueAtTime(440, now);
+                cheerOsc.frequency.setValueAtTime(554.37, now + 0.2);
+                cheerOsc.frequency.setValueAtTime(659.25, now + 0.4);
+                const cheerGain = audioContext.createGain();
+                cheerGain.gain.setValueAtTime(0.1, now);
+                cheerGain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+                cheerOsc.connect(cheerGain);
+                cheerGain.connect(audioContext.destination);
+                setTimeout(() => { try { noiseNode.disconnect(); cheerOsc.stop(); } catch(e) {} }, 1200);
+                cheerOsc.start(now);
+                cheerOsc.stop(now + 0.8);
+            } catch(e) {}
+        }
+    </script>
+</body>
+</html>
